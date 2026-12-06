@@ -1,4 +1,4 @@
-from app.graph_widget import GraphWidget
+from app.ui import GraphWidget
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QMainWindow,

@@ -68,3 +68,5 @@ class GraphWidget(FigureCanvasQTAgg):
     def clear(self) -> None:
         """Clears the axes"""
         self.axes.clear()
+        # The reason we keep this is incase we want to clear
+        # without replacing it instantly
