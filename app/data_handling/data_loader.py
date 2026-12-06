@@ -3,24 +3,28 @@ from pathlib import Path
 
 
 class DataLoader:
+    
+    EXPECTED_HEADERS: list[str] = [ # const, attribute
+        'delivery_id', 'date',
+        'customer_id', 'location_id',
+        'depot_id', 'driver_id',
+        'vehicle_id', 'latitude',
+        'longitude', 'parcel_weight_kg',
+        'priority', 'delivery_window_start',
+        'delivery_window_end', 'distance_km',
+        'estimated_minutes', 'actual_minutes',
+        'status','attempts', 'delivery_cost'
+    ]
+    
     def __init__(self, file_path: str): 
         self.content: list[dict] | None = None
         self.file_path: Path = Path(file_path)
-        self.expected_headers: list = [
-            'delivery_id', 'date',
-            'customer_id', 'location_id',
-            'depot_id', 'driver_id',
-            'vehicle_id', 'latitude',
-            'longitude', 'parcel_weight_kg',
-            'priority', 'delivery_window_start',
-            'delivery_window_end', 'distance_km',
-            'estimated_minutes', 'actual_minutes',
-            'status','attempts', 'delivery_cost'
-        ]
         
         if not self.file_path.is_file():
             raise FileNotFoundError("Given file path not found", self.file_path)
         
+        elif self.file_path.suffix.lower() != '.csv':
+            raise ValueError("Incorrect file type, should be .csv, got", self.file_path.suffix)
         
         
     def _open_file(self) -> None: 
@@ -29,7 +33,8 @@ class DataLoader:
             # use a dict so data is easier to read when being managed
             self.content = list(csv.DictReader(f)) 
             
-            
+    
+    # function for the decorators used
     def requires_content(func): # gets the method
         def wrapper(self, *args, **kwargs): # gets the object
             
@@ -52,14 +57,15 @@ class DataLoader:
         return self.content
         
         
-    def validate_headers(self) -> bool: 
-        """checks if all headers are present or not"""
-        return self.get_headers() == self.expected_headers
-    
-    
     @requires_content
     def get_record_count(self):
+        """gets the number of records in the csv"""
         return len(self.content)
+        
+        
+    def validate_headers(self) -> bool: 
+        """checks if all headers are present or not"""
+        return self.get_headers() == self.EXPECTED_HEADERS
     
     
     def convert_data_types(self, data: dict) -> dict: 
