@@ -21,10 +21,10 @@ class GraphWidget(FigureCanvasQTAgg):
         self.y_values = y_values
         
         self.figure = Figure(facecolor = '#222222')
-        
         self.axes = self.figure.add_subplot(1, 1, 1)
         
         super().__init__(self.figure)
+        
         self.update_graph()
 
 
@@ -64,10 +64,6 @@ class GraphWidget(FigureCanvasQTAgg):
         
         self.draw()
         
-    
-    def plot_data(self): ...
-    
-    def set_labels(self): ...
     
     def clear(self) -> None:
         """Clears the axes"""
