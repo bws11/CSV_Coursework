@@ -1,14 +1,68 @@
 import csv
+from pathlib import Path
 
 
 class DataLoader:
-    def __init__(self): ...
-    def get_headers(self): ...
-    def get_all_data(self): ...
-    def validate_headers(self): ...
-    def get_record_count(self): ...
+    def __init__(self, file_path: str): 
+        self.content: list[dict] | None = None
+        self.file_path: Path = Path(file_path)
+        self.expected_headers: list = [
+            'delivery_id', 'date',
+            'customer_id', 'location_id',
+            'depot_id', 'driver_id',
+            'vehicle_id', 'latitude',
+            'longitude', 'parcel_weight_kg',
+            'priority', 'delivery_window_start',
+            'delivery_window_end', 'distance_km',
+            'estimated_minutes', 'actual_minutes',
+            'status','attempts', 'delivery_cost'
+        ]
+        
+        if not self.file_path.is_file():
+            raise FileNotFoundError("Given file path not found", self.file_path)
+        
+        
+        
+    def _open_file(self) -> None: 
+        """Safely opens the file and stores in self"""
+        with open(self.file_path, "r", newline = "") as f:
+            # use a dict so data is easier to read when being managed
+            self.content = list(csv.DictReader(f)) 
+            
+            
+    def requires_content(func): # gets the method
+        def wrapper(self, *args, **kwargs): # gets the object
+            
+            if self.content is None:
+                self._open_file()
+            
+            return func(self, *args, **kwargs)
+        return wrapper
+        
+        
+    @requires_content
+    def get_headers(self) -> list:
+        """Gets the headers of the csv file""" 
+        return list(self.content[0].keys())
+        
+
+    @requires_content
+    def get_all_data(self) -> list[dict]:
+        """returns all data in the csv"""
+        return self.content
+        
+        
+    def validate_headers(self) -> bool: 
+        """checks if all headers are present or not"""
+        return self.get_headers() == self.expected_headers
     
-    def conver_data_type(self, data: dict) -> dict: 
+    
+    @requires_content
+    def get_record_count(self):
+        return len(self.content)
+    
+    
+    def convert_data_types(self, data: dict) -> dict: 
         column_types = {
             'delivery_id': str,
             'date': str,
