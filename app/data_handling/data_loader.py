@@ -4,17 +4,27 @@ from pathlib import Path
 
 class DataLoader:
     
-    EXPECTED_HEADERS: list[str] = [ # const, attribute
-        'delivery_id', 'date',
-        'customer_id', 'location_id',
-        'depot_id', 'driver_id',
-        'vehicle_id', 'latitude',
-        'longitude', 'parcel_weight_kg',
-        'priority', 'delivery_window_start',
-        'delivery_window_end', 'distance_km',
-        'estimated_minutes', 'actual_minutes',
-        'status','attempts', 'delivery_cost'
-    ]
+    EXPECTED_HEADERS_TYPE: dict[str, type[str] | type[float] | type[int]] = {
+        'delivery_id': str,
+        'date': str,
+        'customer_id': str,
+        'location_id': str,
+        'depot_id': str,
+        'driver_id': str,
+        'vehicle_id': str,
+        "latitude": float,
+        "longitude": float,
+        "parcel_weight_kg": float,
+        "priority": str,
+        "delivery_window_start": str,
+        "delivery_window_end": str,
+        "distance_km": float,
+        "estimated_minutes": int,
+        "actual_minutes": int,
+        "status": str, 
+        "attempts": int,
+        "delivery_cost": float
+    }
     
     def __init__(self, file_path: str): 
         self.content: list[dict] | None = None
@@ -65,44 +75,23 @@ class DataLoader:
         
     def validate_headers(self) -> bool: 
         """checks if all headers are present or not"""
-        return self.get_headers() == self.EXPECTED_HEADERS
+        return self.get_headers() == list(self.EXPECTED_HEADERS_TYPE)
     
     
     def convert_data_types(self, data: dict) -> dict: 
-        column_types = {
-            'delivery_id': str,
-            'date': str,
-            'customer_id': str,
-            'location_id': str,
-            'depot_id': str,
-            'driver_id': str,
-            'vehicle_id': str,
-            "latitude": float,
-            "longitude": float,
-            "parcel_weight_kg": float,
-            "priority": str,
-            "delivery_window_start": str,
-            "delivery_window_end": str,
-            "distance_km": float,
-            "estimated_minutes": int,
-            "actual_minutes": int,
-            "status": str, 
-            "attempts": int,
-            "delivery_cost": float
-        }
-        
+        """Converts all data types from the data inputted"""
         try:
             for column in data.keys():
-                data_type = column_types[column]
+                data_type = self.EXPECTED_HEADERS_TYPE[column]
                 
                 # only convert if needed
                 if type(data[column]) != data_type:
                     data[column] = data_type(data[column])
                     
         except ValueError as e:
-            assert ValueError("Unexpected value error", e)
+            raise ValueError("Unexpected value error") from e
             
         except KeyError as e:
-            assert KeyError("Invalid key", e)
+            raise KeyError("Invalid key") from e
             
         return data
