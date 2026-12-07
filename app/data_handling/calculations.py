@@ -15,18 +15,18 @@ class Calculations:
 
     
     def get_average_delivery_time(self) -> float | int: 
-        """the average delivery time"""
+        """the average delivery time in minutes"""
         data = self.__get_delivery_times()
         return round(sum(data) / len(data), 2) # 2dp so nofloating point error
 
     
     def get_min_delivery_time(self) -> int: 
-        """the shortest delivery in hours"""
+        """the shortest delivery in minutes"""
         return min(self.__get_delivery_times())
 
 
     def get_max_delivery_time(self) -> int: 
-        """the longest delivery time"""
+        """the longest delivery time in minutes"""
         return max(self.__get_delivery_times())    
     
     
@@ -36,7 +36,6 @@ class Calculations:
             raise ValueError("Data is empty, cannot calc")
         
         total: float = 0
-        
         for record in self.data:
             total += record["delivery_cost"]
 
@@ -52,7 +51,7 @@ class Calculations:
                 
         success: int = 0
         failed: int = 0
-                
+        
         for record in self.data:
             if record["status"] in ["Delivered", "Late"]:
                 success += 1
