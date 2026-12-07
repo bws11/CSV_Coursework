@@ -67,7 +67,23 @@ class Calculations:
         
     def get_delivery_status_count(self) -> dict[int]: 
         """the delivery statuses and how many of each"""
-        ...
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+                
+        status_count: dict[int] = {
+            "Delivered": 0,
+            "Late": 0,
+            "Cancelled": 0,
+            "Failed": 0
+        }
+                
+        for record in self.data:
+            if record["status"] in ["Delivered", "Late", "Cancelled", "Failed"]:
+                status_count[record["status"]] += 1
+            else:
+                raise ValueError("Delivery status is outside of avaliable values")
+            
+        return status_count
         
         
     def get_min_delivery_time(self) -> int: 

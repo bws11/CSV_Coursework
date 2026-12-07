@@ -89,3 +89,46 @@ def test_success_rate_rejects_empty_data():
 
     with raises(ValueError, match='empty'):
         calculations.get_success_rate()
+
+
+def test_delivery_status_count_counts_each_status():
+    calculations = Calculations([
+        {'status': 'Delivered'},
+        {'status': 'Delivered'},
+        {'status': 'Late'},
+        {'status': 'Cancelled'},
+        {'status': 'Failed'},
+        {'status': 'Failed'},
+    ])
+
+    assert calculations.get_delivery_status_count() == {
+        'Delivered': 2,
+        'Late': 1,
+        'Cancelled': 1,
+        'Failed': 2,
+    }
+
+
+def test_delivery_status_count_includes_zero_counts():
+    calculations = Calculations([{'status': 'Delivered'}])
+
+    assert calculations.get_delivery_status_count() == {
+        'Delivered': 1,
+        'Late': 0,
+        'Cancelled': 0,
+        'Failed': 0,
+    }
+
+
+def test_delivery_status_count_rejects_unknown_status():
+    calculations = Calculations([{'status': 'In progress'}])
+
+    with raises(ValueError, match='status'):
+        calculations.get_delivery_status_count()
+
+
+def test_delivery_status_count_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_delivery_status_count()
