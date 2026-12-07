@@ -7,30 +7,12 @@ from pytest import raises
 
 def test_average_delivery_time():
     calculations = Calculations([
-        {'delivery_window_start': '12:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '10:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '15:00', 'delivery_window_end': '17:00'}
+        {'actual_minutes': 34},
+        {'actual_minutes': 12},
+        {'actual_minutes': 26},
     ])
     
-    assert calculations.get_average_delivery_time() == 2
-
-
-def test_average_delivery_time_with_overnight_window():
-    calculations = Calculations([
-        {'delivery_window_start': '23:00', 'delivery_window_end': '02:00'},
-        {'delivery_window_start': '09:00', 'delivery_window_end': '11:00'},
-    ])
-
-    assert calculations.get_average_delivery_time() == 2.5
-
-
-def test_average_delivery_time_rejects_invalid_times():
-    calculations = Calculations([
-        {'delivery_window_start': 'xx:00', 'delivery_window_end': '11:00'},
-    ])
-
-    with raises(ValueError):
-        calculations.get_average_delivery_time()
+    assert calculations.get_average_delivery_time() == 24
 
 
 def test_average_delivery_time_rejects_empty_data():
@@ -136,50 +118,22 @@ def test_delivery_status_count_rejects_empty_data():
 
 def test_min_delivery_time():
     calculations = Calculations([
-        {'delivery_window_start': '12:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '10:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '15:00', 'delivery_window_end': '17:00'},
+        {'actual_minutes': 34},
+        {'actual_minutes': 12},
+        {'actual_minutes': 26},
     ])
 
-    assert calculations.get_min_delivery_time() == 1
+    assert calculations.get_min_delivery_time() == 12
 
 
 def test_max_delivery_time():
     calculations = Calculations([
-        {'delivery_window_start': '12:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '10:00', 'delivery_window_end': '13:00'},
-        {'delivery_window_start': '15:00', 'delivery_window_end': '17:00'},
+        {'actual_minutes': 34},
+        {'actual_minutes': 12},
+        {'actual_minutes': 26},
     ])
 
-    assert calculations.get_max_delivery_time() == 3
-
-
-def test_min_and_max_delivery_time_handle_overnight_windows():
-    calculations = Calculations([
-        {'delivery_window_start': '23:00', 'delivery_window_end': '02:00'},
-        {'delivery_window_start': '09:00', 'delivery_window_end': '11:00'},
-    ])
-
-    assert calculations.get_min_delivery_time() == 2
-    assert calculations.get_max_delivery_time() == 3
-
-
-def test_min_delivery_time_rejects_invalid_times():
-    calculations = Calculations([
-        {'delivery_window_start': 'xx:00', 'delivery_window_end': '11:00'},
-    ])
-
-    with raises(ValueError):
-        calculations.get_min_delivery_time()
-
-
-def test_max_delivery_time_rejects_invalid_times():
-    calculations = Calculations([
-        {'delivery_window_start': '12:00', 'delivery_window_end': 'xx:00'},
-    ])
-
-    with raises(ValueError):
-        calculations.get_max_delivery_time()
+    assert calculations.get_max_delivery_time() == 34
 
 
 def test_min_delivery_time_rejects_empty_data():

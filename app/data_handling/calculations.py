@@ -5,26 +5,33 @@ class Calculations:
         self.data = data
         self.util = Util()
 
-    
-    def get_average_delivery_time(self) -> float | int: 
-        """the average delivery time"""
-        
+
+    def __get_delivery_times(self) -> list[int]:
+        """fetches delivery data"""
         if not self.data:
             raise ValueError("Data is empty, cannot calc")
         
-        total: int = 0
-        
+        delivery_data: list[int] = []
         for record in self.data:
-            total += self.util.calculate_time_difference(
-                record["delivery_window_start"],
-                record["delivery_window_end"]
-            )
+            delivery_data.append(record["actual_minutes"])
+        return delivery_data
 
-        try:
-            return total / len(self.data)
-        except ZeroDivisionError as e:
-            raise ZeroDivisionError("Empty data, cannot calculate") from e
-            
+    
+    def get_average_delivery_time(self) -> float | int: 
+        """the average delivery time"""
+        data = self.__get_delivery_times()
+        return round(sum(data) / len(data), 2) # 2dp so nofloating point error
+
+    
+    def get_min_delivery_time(self) -> int: 
+        """the shortest delivery in hours"""
+        return min(self.__get_delivery_times())
+
+
+    def get_max_delivery_time(self) -> int: 
+        """the longest delivery time"""
+        return max(self.__get_delivery_times())    
+    
     
     def get_average_delivery_cost(self) -> float: 
         """the average cost of delivery"""
@@ -36,10 +43,8 @@ class Calculations:
         for record in self.data:
             total += record["delivery_cost"]
 
-        try:
-            return round(total / len(self.data), 2) # 2dp
-        except ZeroDivisionError as e:
-            raise ZeroDivisionError("Empty data, cannot calculate") from e
+        return round(total / len(self.data), 2) # 2dp
+
         
         
     def get_success_rate(self) -> float: 
@@ -59,18 +64,15 @@ class Calculations:
             else:
                 raise ValueError("Delivery status is outside of avaliable values")
             
-        try:
-            return round((success / (success + failed)), 4)
-        except ZeroDivisionError as e:
-            raise ZeroDivisionError("Empty data, cannot calculate") from e
+        return round((success / (success + failed)), 4)
         
         
-    def get_delivery_status_count(self) -> dict[int]: 
+    def get_delivery_status_count(self) -> dict[str, int]: 
         """the delivery statuses and how many of each"""
         if not self.data:
             raise ValueError("Data is empty, cannot calc")
                 
-        status_count: dict[int] = {
+        status_count: dict[str, int] = {
             "Delivered": 0,
             "Late": 0,
             "Cancelled": 0,
@@ -85,47 +87,3 @@ class Calculations:
             
         return status_count
         
-        
-    def get_min_delivery_time(self) -> int: 
-        """the shortest delivery in hours"""
-        if not self.data:
-            raise ValueError("Data is empty, cannot calc")
-        
-        min_time: int = 25 # impossibly high value
-        
-        for record in self.data:
-            temp_time =  self.util.calculate_time_difference(
-                record["delivery_window_start"],
-                record["delivery_window_end"]
-            )
-            try:
-                if temp_time < min_time:
-                    min_time = temp_time
-            except ValueError as e:
-                raise ValueError("Invalid data types for size comparison, should be int") from e
-            
-        return min_time
-
-        
-        
-    def get_max_delivery_time(self) -> int: 
-        """the longest delivery time"""
-        if not self.data:
-            raise ValueError("Data is empty, cannot calc")
-        
-        max_time: int = 0
-        
-        for record in self.data:
-            temp_time =  self.util.calculate_time_difference(
-                record["delivery_window_start"],
-                record["delivery_window_end"]
-            )
-            
-            try:
-                if temp_time > max_time:
-                    max_time = temp_time
-            except ValueError as e:
-                raise ValueError("Invalid data types for size comparison, should be int") from e
-            
-        return max_time
-    
