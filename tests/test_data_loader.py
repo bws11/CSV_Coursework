@@ -1,5 +1,5 @@
-from pathlib import Path
 from app.data_handling import DataLoader
+from pathlib import Path
 
 
 DATA_FILE = Path(__file__).resolve().parents[1] / 'data' / 'deliveries.csv'

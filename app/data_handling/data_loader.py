@@ -3,7 +3,6 @@ from pathlib import Path
 
 
 class DataLoader:
-    
     EXPECTED_HEADERS_TYPE: dict[str, type[str] | type[float] | type[int]] = {
         'delivery_id': str,
         'date': str,
@@ -25,6 +24,7 @@ class DataLoader:
         "attempts": int,
         "delivery_cost": float
     }
+    
     
     def __init__(self, file_path: str): 
         self.content: list[dict] | None = None
@@ -78,7 +78,7 @@ class DataLoader:
         return self.get_headers() == list(self.EXPECTED_HEADERS_TYPE)
     
     
-    def convert_data_types(self, data: dict) -> dict: 
+    def convert_data_types(self, data: dict[str, str]) -> dict[str, int | float | str]: 
         """Converts all data types from the data inputted"""
         try:
             for column in data.keys():
