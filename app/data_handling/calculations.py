@@ -28,7 +28,18 @@ class Calculations:
     
     def get_average_delivery_cost(self) -> float: 
         """the average cost of delivery"""
-        ...
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+        
+        total: float = 0
+        
+        for record in self.data:
+            total += record["delivery_cost"]
+
+        try:
+            return round(total / len(self.data), 2) # 2dp
+        except ZeroDivisionError as e:
+            raise ZeroDivisionError("Empty data, cannot calculate") from e
         
         
     def get_success_rate(self) -> float: 

@@ -35,3 +35,20 @@ def test_average_delivery_time_rejects_empty_data():
 
     with raises(ValueError, match='empty'):
         calculations.get_average_delivery_time()
+
+
+def test_average_delivery_cost():
+    calculations = Calculations([
+        {'delivery_cost': 8.75},
+        {'delivery_cost': 9.31},
+        {'delivery_cost': 10.94},
+    ])
+
+    assert calculations.get_average_delivery_cost() == 9.67
+
+
+def test_average_delivery_cost_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_average_delivery_cost()
