@@ -87,11 +87,45 @@ class Calculations:
         
         
     def get_min_delivery_time(self) -> int: 
-        """the shortest delivery"""
-        ...
+        """the shortest delivery in hours"""
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+        
+        min_time: int = 25 # impossibly high value
+        
+        for record in self.data:
+            temp_time =  self.util.calculate_time_difference(
+                record["delivery_window_start"],
+                record["delivery_window_end"]
+            )
+            try:
+                if temp_time < min_time:
+                    min_time = temp_time
+            except ValueError as e:
+                raise ValueError("Invalid data types for size comparison, should be int") from e
+            
+        return min_time
+
         
         
     def get_max_delivery_time(self) -> int: 
         """the longest delivery time"""
-        ...
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+        
+        max_time: int = 0
+        
+        for record in self.data:
+            temp_time =  self.util.calculate_time_difference(
+                record["delivery_window_start"],
+                record["delivery_window_end"]
+            )
+            
+            try:
+                if temp_time > max_time:
+                    max_time = temp_time
+            except ValueError as e:
+                raise ValueError("Invalid data types for size comparison, should be int") from e
+            
+        return max_time
     

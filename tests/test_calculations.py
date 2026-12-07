@@ -132,3 +132,65 @@ def test_delivery_status_count_rejects_empty_data():
 
     with raises(ValueError, match='empty'):
         calculations.get_delivery_status_count()
+
+
+def test_min_delivery_time():
+    calculations = Calculations([
+        {'delivery_window_start': '12:00', 'delivery_window_end': '13:00'},
+        {'delivery_window_start': '10:00', 'delivery_window_end': '13:00'},
+        {'delivery_window_start': '15:00', 'delivery_window_end': '17:00'},
+    ])
+
+    assert calculations.get_min_delivery_time() == 1
+
+
+def test_max_delivery_time():
+    calculations = Calculations([
+        {'delivery_window_start': '12:00', 'delivery_window_end': '13:00'},
+        {'delivery_window_start': '10:00', 'delivery_window_end': '13:00'},
+        {'delivery_window_start': '15:00', 'delivery_window_end': '17:00'},
+    ])
+
+    assert calculations.get_max_delivery_time() == 3
+
+
+def test_min_and_max_delivery_time_handle_overnight_windows():
+    calculations = Calculations([
+        {'delivery_window_start': '23:00', 'delivery_window_end': '02:00'},
+        {'delivery_window_start': '09:00', 'delivery_window_end': '11:00'},
+    ])
+
+    assert calculations.get_min_delivery_time() == 2
+    assert calculations.get_max_delivery_time() == 3
+
+
+def test_min_delivery_time_rejects_invalid_times():
+    calculations = Calculations([
+        {'delivery_window_start': 'xx:00', 'delivery_window_end': '11:00'},
+    ])
+
+    with raises(ValueError):
+        calculations.get_min_delivery_time()
+
+
+def test_max_delivery_time_rejects_invalid_times():
+    calculations = Calculations([
+        {'delivery_window_start': '12:00', 'delivery_window_end': 'xx:00'},
+    ])
+
+    with raises(ValueError):
+        calculations.get_max_delivery_time()
+
+
+def test_min_delivery_time_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_min_delivery_time()
+
+
+def test_max_delivery_time_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_max_delivery_time()
