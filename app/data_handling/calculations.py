@@ -14,7 +14,7 @@ class Calculations:
         return delivery_data
 
     
-    def get_average_delivery_time(self) -> float | int: 
+    def get_average_delivery_time(self) -> float: 
         """the average delivery time in minutes"""
         data = self.__get_delivery_times()
         return round(sum(data) / len(data), 2) # 2dp so nofloating point error
@@ -30,6 +30,23 @@ class Calculations:
         return max(self.__get_delivery_times())    
     
     
+    def get_total_delivieries(self) -> int:
+        """The total number of deliveries in the given data"""
+        return len(self.data)
+    
+    
+    def average_delivery_distance(self) -> float:
+        """the average delivery distance in km"""
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+        
+        total: float = 0
+        for record in self.data:
+            total += record["distance_km"]
+            
+        return round(total / len(self.data), 2) # 2dp
+    
+    
     def get_average_delivery_cost(self) -> float: 
         """the average cost of delivery"""
         if not self.data:
@@ -41,7 +58,6 @@ class Calculations:
 
         return round(total / len(self.data), 2) # 2dp
 
-        
         
     def get_success_rate(self) -> float: 
         """the percentage of deliveries that made it to their destination"""
@@ -69,17 +85,24 @@ class Calculations:
             raise ValueError("Data is empty, cannot calc")
                 
         status_count: dict[str, int] = {
-            "Delivered": 0,
-            "Late": 0,
-            "Cancelled": 0,
-            "Failed": 0
+            "delivered": 0,
+            "late": 0,
+            "cancelled": 0,
+            "failed": 0
         }
                 
         for record in self.data:
-            if record["status"] in ["Delivered", "Late", "Cancelled", "Failed"]:
-                status_count[record["status"]] += 1
+            current_record: str = record["status"]
+            if current_record in ["Delivered", "Late", "Cancelled", "Failed"]:
+                status_count[current_record.lower()] += 1
             else:
                 raise ValueError("Delivery status is outside of avaliable values")
             
         return status_count
         
+
+    def get_on_time_delivery_rate(self) -> float:
+        """the percentage of deliveries delivered"""
+        data = self.get_delivery_status_count()
+        return round(data["delivered"] / len(self.data), 4)
+    

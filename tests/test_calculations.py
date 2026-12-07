@@ -84,10 +84,10 @@ def test_delivery_status_count_counts_each_status():
     ])
 
     assert calculations.get_delivery_status_count() == {
-        'Delivered': 2,
-        'Late': 1,
-        'Cancelled': 1,
-        'Failed': 2,
+        'delivered': 2,
+        'late': 1,
+        'cancelled': 1,
+        'failed': 2,
     }
 
 
@@ -95,10 +95,10 @@ def test_delivery_status_count_includes_zero_counts():
     calculations = Calculations([{'status': 'Delivered'}])
 
     assert calculations.get_delivery_status_count() == {
-        'Delivered': 1,
-        'Late': 0,
-        'Cancelled': 0,
-        'Failed': 0,
+        'delivered': 1,
+        'late': 0,
+        'cancelled': 0,
+        'failed': 0,
     }
 
 
@@ -148,3 +148,64 @@ def test_max_delivery_time_rejects_empty_data():
 
     with raises(ValueError, match='empty'):
         calculations.get_max_delivery_time()
+
+
+def test_total_deliveries_returns_number_of_records():
+    calculations = Calculations([
+        {'delivery_id': 'D000001'},
+        {'delivery_id': 'D000002'},
+        {'delivery_id': 'D000003'},
+    ])
+
+    assert calculations.get_total_delivieries() == 3
+
+
+def test_total_deliveries_returns_zero_for_empty_data():
+    calculations = Calculations([])
+
+    assert calculations.get_total_delivieries() == 0
+
+
+def test_average_delivery_distance():
+    calculations = Calculations([
+        {'distance_km': 4.14},
+        {'distance_km': 1.02},
+        {'distance_km': 4.23},
+    ])
+
+    assert calculations.average_delivery_distance() == 3.13
+
+
+def test_average_delivery_distance_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.average_delivery_distance()
+
+
+def test_on_time_rate_counts_only_delivered_records():
+    calculations = Calculations([
+        {'status': 'Delivered'},
+        {'status': 'Delivered'},
+        {'status': 'Late'},
+        {'status': 'Failed'},
+    ])
+
+    assert calculations.get_on_time_delivery_rate() == 0.5
+
+
+def test_on_time_rate_is_zero_when_no_deliveries_are_on_time():
+    calculations = Calculations([
+        {'status': 'Late'},
+        {'status': 'Failed'},
+        {'status': 'Cancelled'},
+    ])
+
+    assert calculations.get_on_time_delivery_rate() == 0.0
+
+
+def test_on_time_rate_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_on_time_delivery_rate()
