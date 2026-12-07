@@ -78,7 +78,7 @@ class DataLoader:
         return self.get_headers() == list(self.EXPECTED_HEADERS_TYPE)
     
     
-    def convert_data_types(self, data: dict) -> dict: 
+    def convert_data_types(self, data: dict[str, str]) -> dict[str, int | float | str]: 
         """Converts all data types from the data inputted"""
         try:
             for column in data.keys():
