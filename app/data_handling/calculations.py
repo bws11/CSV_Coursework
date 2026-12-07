@@ -43,8 +43,26 @@ class Calculations:
         
         
     def get_success_rate(self) -> float: 
-        """the percentage of successfull deliveries"""
-        ...
+        """the percentage of deliveries that made it to their destination"""
+        # late, failed, delivered or cancelled
+        if not self.data:
+            raise ValueError("Data is empty, cannot calc")
+                
+        success: int = 0
+        failed: int = 0
+                
+        for record in self.data:
+            if record["status"] in ["Delivered", "Late"]:
+                success += 1
+            elif record["status"] in ["Failed", "Cancelled"]:
+                failed += 1
+            else:
+                raise ValueError("Delivery status is outside of avaliable values")
+            
+        try:
+            return round((success / (success + failed)), 4)
+        except ZeroDivisionError as e:
+            raise ZeroDivisionError("Empty data, cannot calculate") from e
         
         
     def get_delivery_status_count(self) -> dict[int]: 

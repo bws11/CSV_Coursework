@@ -1,6 +1,9 @@
 from app.data_handling import Calculations
 from pytest import raises
 
+# the 'match' parameter checks that a certain string 
+# is in the error message when an exception is raised
+
 
 def test_average_delivery_time():
     calculations = Calculations([
@@ -52,3 +55,37 @@ def test_average_delivery_cost_rejects_empty_data():
 
     with raises(ValueError, match='empty'):
         calculations.get_average_delivery_cost()
+
+
+def test_success_rate_counts_delivered_and_late_as_successful():
+    calculations = Calculations([
+        {'status': 'Delivered'},
+        {'status': 'Late'},
+        {'status': 'Failed'},
+        {'status': 'Cancelled'},
+    ])
+
+    assert calculations.get_success_rate() == 0.5
+
+
+def test_success_rate_is_zero_when_all_deliveries_fail():
+    calculations = Calculations([
+        {'status': 'Failed'},
+        {'status': 'Cancelled'},
+    ])
+
+    assert calculations.get_success_rate() == 0.0
+
+
+def test_success_rate_rejects_unknown_status():
+    calculations = Calculations([{'status': 'In progress'}])
+
+    with raises(ValueError, match='status'):
+        calculations.get_success_rate()
+
+
+def test_success_rate_rejects_empty_data():
+    calculations = Calculations([])
+
+    with raises(ValueError, match='empty'):
+        calculations.get_success_rate()
