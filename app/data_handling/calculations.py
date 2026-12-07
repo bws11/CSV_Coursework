@@ -1,9 +1,6 @@
-from app.data_handling.util import Util
-
 class Calculations:
     def __init__(self, data: list[dict]):
         self.data = data
-        self.util = Util()
 
 
     def __get_delivery_times(self) -> list[int]:
