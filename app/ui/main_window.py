@@ -8,7 +8,8 @@ from PySide6.QtWidgets import (
     QPushButton,
     QLabel,
     QSplitter,
-    QTabWidget
+    QTabWidget,
+    QSizePolicy
 )
 
 class Section(QWidget):
@@ -68,7 +69,7 @@ class MainWindow(QMainWindow):
         # Top Section
         # self.home_splitter = QSplitter(Qt.Orientation.Horizontal)
         self.home_section = Section("Home Page")
-        self.home_section.content_layout.addStretch()
+        
         
         
         self.graph_splitter = QSplitter(Qt.Orientation.Horizontal)
@@ -76,14 +77,23 @@ class MainWindow(QMainWindow):
         self.graph_options = Section("Graph Options")
         self.graph_view = Section("Graph Viewer")
         
+        self.graph_view.content_layout.addStretch()
+        
+        self.graph_view_graph = GraphWidget("Example Name")
+        self.graph_view.content_layout.addWidget(
+            self.graph_view_graph, 
+            alignment = Qt.AlignmentFlag.AlignCenter # align center so the ratio isnt distorted
+        )
+        self.graph_view.content_layout.addStretch() # Add stretch twice so it's centered
+        
         self.graph_splitter.addWidget(self.graph_options)
         self.graph_splitter.addWidget(self.graph_view)
-        self.graph_splitter.setSizes([300, 700])
         
-        self.graph_view.content_layout.addStretch()
+        
+        self.home_section.content_layout.addStretch()
         self.graph_options.content_layout.addStretch()
-       
-                
+        
+        self.graph_splitter.setSizes([300, 700])
         self.tabs.addTab(self.home_section, "Home")
         self.tabs.addTab(self.graph_splitter, "Graphs")
         self.setCentralWidget(self.tabs)
