@@ -10,7 +10,7 @@ class Calculations:
         
         delivery_data: list[int] = []
         for record in self.data:
-            delivery_data.append(record["actual_minutes"])
+            delivery_data.append(int(record["actual_minutes"]))
         return delivery_data
 
     
@@ -54,7 +54,7 @@ class Calculations:
         
         total: float = 0
         for record in self.data:
-            total += record["delivery_cost"]
+            total += float(record["delivery_cost"])
 
         return round(total / len(self.data), 2) # 2dp
 
