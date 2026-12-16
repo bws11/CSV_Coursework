@@ -28,7 +28,7 @@ class DataLoader:
     
     def __init__(self, file_path: str): 
         self.content: list[dict] | None = None
-        self.file_path: Path = Path(file_path)
+        self.file_path = Path(file_path)
         
         if not self.file_path.is_file():
             raise FileNotFoundError("Given file path not found", self.file_path)

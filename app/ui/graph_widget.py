@@ -10,8 +10,9 @@ class GraphWidget(FigureCanvasQTAgg):
             graph_name: str,
             x_title: str = "X", 
             y_title: str = "Y", 
-            x_values: list = [1, 2, 3, 4], 
-            y_values: list = [1, 3, 2, 5]
+            x_values: list | None = [0, 1, 2, 3, 4], 
+            y_values: list | None = [0, 1, 3, 2, 4],
+            x_tick_labels: dict[int, str] | None = None
         ):
         
         self.graph_name = graph_name
@@ -19,8 +20,9 @@ class GraphWidget(FigureCanvasQTAgg):
         self.y_title = y_title
         self.x_values = x_values
         self.y_values = y_values
+        self.x_tick_labels = x_tick_labels
         
-        self.figure = Figure(facecolor = '#222222')
+        self.figure = Figure(facecolor = "#222222")
         self.axes = self.figure.add_subplot(1, 1, 1)
         
         super().__init__(self.figure)
@@ -29,12 +31,13 @@ class GraphWidget(FigureCanvasQTAgg):
 
 
     def update_graph(
-            self, 
+            self,
             graph_name: str | None = None,
-            x_title: str | None = None, 
-            y_title: str | None = None, 
-            x_values: list | None = None, 
-            y_values: list | None = None
+            x_title: str | None = None,
+            y_title: str | None = None,
+            x_values: list | None = None,
+            y_values: list | None = None,
+            x_tick_labels: dict[float, str] | None = None
         ) -> None:
         """Updates the graph according to parameters"""
         
@@ -49,22 +52,39 @@ class GraphWidget(FigureCanvasQTAgg):
             self.x_values = x_values
         if y_values is not None:
             self.y_values = y_values
-        
-        # re-draw
-        self.clear()
-        self.axes.set_facecolor('#222222')
-                
-        self.axes.set_title(self.graph_name, color = 'white')
-        self.axes.set_xlabel(self.x_title, color = 'white')
-        self.axes.set_ylabel(self.y_title, color = 'white')
-        
-        self.axes.plot(self.x_values, self.y_values, color = '#55aaff')
-        self.axes.tick_params(colors = 'white')
-        self.axes.grid(color = '#555555')
-        
+        if x_tick_labels is not None:
+            self.x_tick_labels = x_tick_labels
+
+
+        if len(self.x_values) != len(self.y_values):
+            raise ValueError("x_values and y_values must have the same number of items")
+
+        self.axes.clear()
+        self.axes.set_facecolor("#222222")
+
+        self.axes.set_title(self.graph_name, color = "white")
+        self.axes.set_xlabel(self.x_title, color = "white")
+        self.axes.set_ylabel(self.y_title, color = "white")
+
+        self.axes.plot(self.x_values, self.y_values, color = "#55aaff")
+
+        if self.x_tick_labels is not None:
+            # An empty dictionary hides the x-axis ticks.
+            tick_values = list(self.x_tick_labels.keys())
+            tick_labels = list(self.x_tick_labels.values())
+            self.axes.set_xticks(tick_values, labels=tick_labels)
+            self.axes.tick_params(axis = "x", labelrotation=20, colors = "white")
+        else:
+            # None leaves tick placement and labels to Matplotlib.
+            self.axes.tick_params(axis = "x", colors = "white")
+
+        self.axes.tick_params(axis = "y", colors = "white")
+        self.axes.grid(color = "#555555")
+
+        self.figure.tight_layout()
         self.draw()
-        
-    
+
+
     def clear(self) -> None:
         """Clears the axes"""
         self.axes.clear()

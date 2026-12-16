@@ -97,7 +97,8 @@ class Calculations:
                 status_count[current_record.lower()] += 1
             else:
                 raise ValueError("Delivery status is outside of avaliable values")
-            
+        
+        # print(status_count, len(status_count))
         return status_count
         
 
