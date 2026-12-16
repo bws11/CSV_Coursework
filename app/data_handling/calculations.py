@@ -1,6 +1,9 @@
+from app.data_handling.util import Util
+
 class Calculations:
     def __init__(self, data: list[dict]):
         self.data = data
+        self.util = Util()
 
 
     def __get_delivery_times(self) -> list[int]:
@@ -107,11 +110,16 @@ class Calculations:
         data = self.get_delivery_status_count()
         return round(data["delivered"] / len(self.data), 4)
     
-    def get_delivery_locations(self) -> list[str]:
-        """Gets all the delivery locations from the data set"""
-        ...
-    
     
     def num_orders_from_locations(self) -> dict[str, int]:
-        """Counts the number of deliveries from a single location"""
-        ...
+        """Counts the number of deliveries from each location"""
+        locations: dict[str, int] = {}
+        for data in self.data:
+            if locations[data['location_id']] is None:
+                locations[data['location_id']] = 1
+            else:
+                locations[data['location_id']] += 1
+        
+        sorted_data = dict(self.util.quick_sort(list(data.items())))
+        print(sorted_data)
+        return sorted_data
