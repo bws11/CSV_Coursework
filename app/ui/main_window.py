@@ -176,6 +176,7 @@ class MainWindow(QMainWindow):
 
 
     def clear_settings(self):
+        """Resets the settings fields"""
         self.graph_combobox.setCurrentIndex(0)
         self.graph_x_axis_title.setText('')
         self.graph_y_axis_title.setText('')

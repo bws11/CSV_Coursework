@@ -66,7 +66,10 @@ class GraphWidget(FigureCanvasQTAgg):
         self.axes.set_xlabel(self.x_title, color = "white")
         self.axes.set_ylabel(self.y_title, color = "white")
 
-        self.axes.plot(self.x_values, self.y_values, color = "#55aaff")
+        y_tick_values = sorted(set(self.y_values))
+        y_positions = {value: position for position, value in enumerate(y_tick_values)}
+        evenly_spaced_y_values = [y_positions[value] for value in self.y_values]
+        self.axes.plot(self.x_values, evenly_spaced_y_values, color = "#55aaff")
 
         if self.x_tick_labels is not None:
             # An empty dictionary hides the x-axis ticks.
@@ -78,6 +81,11 @@ class GraphWidget(FigureCanvasQTAgg):
             # None leaves tick placement and labels to Matplotlib.
             self.axes.tick_params(axis = "x", colors = "white")
 
+        self.axes.set_yticks(
+            range(len(y_tick_values)),
+            labels=[str(value) for value in y_tick_values],
+        )
+        
         self.axes.tick_params(axis = "y", colors = "white")
         self.axes.grid(color = "#555555")
 
