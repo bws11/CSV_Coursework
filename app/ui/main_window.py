@@ -1,4 +1,4 @@
-from app.ui import GraphWidget
+from app.ui.graph_widget import GraphWidget
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QMainWindow,
@@ -7,7 +7,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QPushButton,
     QLabel,
-    QSplitter
+    QSplitter,
+    QTabWidget
 )
 
 class Section(QWidget):
@@ -62,49 +63,30 @@ class MainWindow(QMainWindow):
     
     def build_ui(self) -> None: 
         """Adds the elements to the window"""
+        self.tabs = QTabWidget()
+        
         # Top Section
-        self.splitter_top = QSplitter(Qt.Orientation.Horizontal)
-        
-        self.graph_section_one: Section = Section("Example graph 1")
-        self.graph_section_two: Section = Section("Example graph 2")
-        self.graph_section_three: Section = Section("Example graph 3")
-        
-        self.splitter_top.addWidget(self.graph_section_one)
-        self.splitter_top.addWidget(self.graph_section_two)
-        self.splitter_top.addWidget(self.graph_section_three)
-        
-        self.graph_section_one.content_layout.addStretch()
-        self.graph_section_two.content_layout.addStretch()
-        self.graph_section_three.content_layout.addStretch()
-        
-        self.splitter_top.setSizes([100, 100, 100]) # how much space each section takes up (as a ratio)
-        
-        # Bottom Section
-        self.splitter_bottom = QSplitter(Qt.Orientation.Horizontal)
-        
-        self.graph_section_four: Section = Section("Example graph 4")
-        self.graph_section_five: Section = Section("Example graph 5")
-        self.graph_section_six: Section = Section("Example graph 6")
-        
-        self.splitter_bottom.addWidget(self.graph_section_four)
-        self.splitter_bottom.addWidget(self.graph_section_five)
-        self.splitter_bottom.addWidget(self.graph_section_six)
-        
-        self.graph_section_four.content_layout.addStretch()
-        self.graph_section_five.content_layout.addStretch()
-        self.graph_section_six.content_layout.addStretch()
-        
-        self.splitter_bottom.setSizes([100, 100, 100])
+        # self.home_splitter = QSplitter(Qt.Orientation.Horizontal)
+        self.home_section = Section("Home Page")
+        self.home_section.content_layout.addStretch()
         
         
-        # Using another splitter to format the other splitters
-        self.general_splitter = QSplitter(Qt.Orientation.Vertical)
+        self.graph_splitter = QSplitter(Qt.Orientation.Horizontal)
         
-        self.general_splitter.addWidget(self.splitter_top)
-        self.general_splitter.addWidget(self.splitter_bottom)
-        self.general_splitter.setSizes([50, 50])
+        self.graph_options = Section("Graph Options")
+        self.graph_view = Section("Graph Viewer")
         
-        self.setCentralWidget(self.general_splitter)
+        self.graph_splitter.addWidget(self.graph_options)
+        self.graph_splitter.addWidget(self.graph_view)
+        self.graph_splitter.setSizes([300, 700])
+        
+        self.graph_view.content_layout.addStretch()
+        self.graph_options.content_layout.addStretch()
+       
+                
+        self.tabs.addTab(self.home_section, "Home")
+        self.tabs.addTab(self.graph_splitter, "Graphs")
+        self.setCentralWidget(self.tabs)
     
     
     def connect_signals(self) -> None: 
