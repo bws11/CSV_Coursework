@@ -153,13 +153,19 @@ class MainWindow(QMainWindow):
         self.graph_splitter.addWidget(self.graph_options)
         self.graph_splitter.addWidget(self.graph_view)
         
-        
-        
         self.graph_splitter.setSizes([300, 700])
+        
+        
+        # Table Tab
+        self.data_table = Section("Data Set")
+        self.data_table.content_layout.addStretch()
+        
+        
         
         # Put everything together
         self.tabs.addTab(self.statistics_section, "Stats")
         self.tabs.addTab(self.graph_splitter, "Graphs")
+        self.tabs.addTab(self.data_table, "Data Set")
         self.setCentralWidget(self.tabs)
     
     

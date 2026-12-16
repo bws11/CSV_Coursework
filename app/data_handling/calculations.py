@@ -107,3 +107,11 @@ class Calculations:
         data = self.get_delivery_status_count()
         return round(data["delivered"] / len(self.data), 4)
     
+    def get_delivery_locations(self) -> list[str]:
+        """Gets all the delivery locations from the data set"""
+        ...
+    
+    
+    def num_orders_from_locations(self) -> dict[str, int]:
+        """Counts the number of deliveries from a single location"""
+        ...
