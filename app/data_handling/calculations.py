@@ -102,7 +102,7 @@ class Calculations:
         
 
     def get_on_time_delivery_rate(self) -> float:
-        """the percentage of deliveries delivered"""
+        """The percentage of deliveries delivered"""
         data = self.get_delivery_status_count()
         return round(data["delivered"] / len(self.data), 4)
     
