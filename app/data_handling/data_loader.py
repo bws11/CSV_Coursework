@@ -28,7 +28,7 @@ class DataLoader:
     
     def __init__(self, file_path: str): 
         self.content: list[dict] | None = None
-        self.file_path: Path = Path(file_path)
+        self.file_path = Path(file_path)
         
         if not self.file_path.is_file():
             raise FileNotFoundError("Given file path not found", self.file_path)
@@ -41,7 +41,11 @@ class DataLoader:
         """Safely opens the file and stores in self"""
         with open(self.file_path, "r", newline = "") as f:
             # use a dict so data is easier to read when being managed
-            self.content = list(csv.DictReader(f)) 
+            content = list(csv.DictReader(f))
+            
+            self.content = []
+            for record in content:
+                self.content.append(self.convert_data_types(record))
             
     
     # function for the decorators used

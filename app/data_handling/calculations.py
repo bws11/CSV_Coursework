@@ -1,6 +1,9 @@
+from app.data_handling.util import Util
+
 class Calculations:
     def __init__(self, data: list[dict]):
         self.data = data
+        self.util = Util()
 
 
     def __get_delivery_times(self) -> list[int]:
@@ -10,7 +13,7 @@ class Calculations:
         
         delivery_data: list[int] = []
         for record in self.data:
-            delivery_data.append(record["actual_minutes"])
+            delivery_data.append(int(record["actual_minutes"]))
         return delivery_data
 
     
@@ -54,7 +57,7 @@ class Calculations:
         
         total: float = 0
         for record in self.data:
-            total += record["delivery_cost"]
+            total += float(record["delivery_cost"])
 
         return round(total / len(self.data), 2) # 2dp
 
@@ -97,7 +100,8 @@ class Calculations:
                 status_count[current_record.lower()] += 1
             else:
                 raise ValueError("Delivery status is outside of avaliable values")
-            
+        
+        # print(status_count, len(status_count))
         return status_count
         
 
@@ -106,3 +110,16 @@ class Calculations:
         data = self.get_delivery_status_count()
         return round(data["delivered"] / len(self.data), 4)
     
+    
+    def num_orders_from_locations(self) -> dict[str, int]:
+        """Counts the number of deliveries from each location"""
+        locations: dict[str, int] = {}
+        for data in self.data:
+            if locations[data['location_id']] is None:
+                locations[data['location_id']] = 1
+            else:
+                locations[data['location_id']] += 1
+        
+        sorted_data = dict(self.util.quick_sort(list(data.items())))
+        print(sorted_data)
+        return sorted_data

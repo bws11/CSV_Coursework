@@ -29,7 +29,7 @@ class Util:
                 return part_data
             
             pivot: int = part_data[len(part_data) // 2]
-            print(part_data, pivot)
+            # print(part_data, pivot)
             
             smaller: list[int] = []
             same: list[int] = []
